@@ -1,1 +1,40 @@
-# Couch-Games
+# Couch Games
+
+Des jeux de canapé : la télé affiche la partie, chaque téléphone sert de manette.
+
+## Le petit bac
+
+De 2 à 10 joueurs, sur le même Wi-Fi que la télé. On scanne le QR code, on choisit son prénom, et c'est parti.
+
+1. Une lettre est tirée au sort (jamais deux fois la même tant qu'il en reste).
+2. Chacun remplit ses catégories sur son téléphone. Le premier qui a tout rempli crie stop : les autres ont encore 10 secondes.
+3. La télé montre les réponses. On conteste depuis son téléphone : une réponse est refusée si plus de la moitié des autres joueurs la contestent.
+4. Mot unique : 10 points. Doublon : 5 points. Vide, refusé ou mauvaise lettre : 0.
+
+Le premier joueur arrivé est l'hôte : il règle les manches, le temps et les catégories. Le bouton OK de la télécommande fait aussi avancer la partie.
+
+### Jouer sur PC
+
+Il faut un JDK 17 ou plus.
+
+    ./gradlew :server:run
+
+Ouvre ensuite l'adresse « Télé » affichée, et scanne le QR code.
+
+### Installer sur Fire Stick
+
+Il faut le SDK Android (`ANDROID_HOME`, ou `sdk.dir` dans `local.properties`).
+
+    ./gradlew :app:assembleDebug
+    adb connect <ip-du-fire-stick>
+    adb install -r app/build/outputs/apk/debug/app-debug.apk
+
+Si l'installation est refusée pour cause de signature différente, désinstalle d'abord l'ancienne version : le jeu ne stocke rien sur la télé.
+
+### Tests
+
+    ./gradlew test
+
+## Licences
+
+Polices Andika et Playwrite France Moderne, sous SIL Open Font License (textes dans `server/src/main/resources/web/fonts`).
