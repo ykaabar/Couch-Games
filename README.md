@@ -23,6 +23,10 @@ Ouvre ensuite l'adresse « Télé » affichée, et scanne le QR code.
 
 ### Installer sur Fire Stick
 
+Le plus simple : ouvre l'appli Downloader et entre l'adresse de l'APK, `https://github.com/ykaabar/Couch-Games/raw/main/dist/petit-bac.apk`.
+
+Pour le fabriquer toi-même :
+
 Il faut le SDK Android (`ANDROID_HOME`, ou `sdk.dir` dans `local.properties`).
 
     ./gradlew :app:assembleDebug

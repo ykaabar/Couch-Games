@@ -13,6 +13,7 @@ Kotlin 2.0.21, Ktor 2.3.13 (CIO, WebSocket), Gradle 8.14.3, web en JS/CSS sans b
 - `engine/` - règles pures, sans réseau ni horloge
 - `server/` - serveur embarqué, pages web dans `src/main/resources/web`
 - `app/` - appli Android : WebView + serveur ; chargée seulement si un SDK existe
+- `dist/petit-bac.apk` - APK publié pour Downloader : à recopier après chaque nouvelle version
 ## Points d'entrée
 - `server/.../Main.kt` (PC), `app/.../MainActivity.kt` (Fire Stick)
 - `web/tv.html` + `tv.js` (télé), `web/play.html` + `play.js` (téléphone)
