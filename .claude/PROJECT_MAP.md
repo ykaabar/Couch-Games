@@ -21,6 +21,7 @@ Kotlin 2.0.21, Ktor 2.3.13 (CIO, WebSocket), Gradle 8.14.3, web en JS/CSS sans b
 - `engine/.../Game.kt` - phases, votes, points, `tick(now)` pour les chronos
 - `engine/.../Words.kt` - comparaison des réponses (accents, articles, pluriels)
 - `engine/.../Settings.kt` - réglages, catégories, lettres
+- `engine/.../Leaderboard.kt` - classement général ; `server/.../LeaderboardFile.kt` le garde en JSON (sur PC : `~/.petit-bac/`, ou `PETITBAC_SCORES`)
 - `server/.../Room.kt` - messages reçus et vue filtrée par écran (anti-triche dans `view`)
 - `server/.../PetitBacServer.kt` - routes, WebSocket, adresse locale, QR code
 - `web/common.js` - avatars, `morph` (mise à jour du DOM), reconnexion
@@ -29,6 +30,7 @@ Kotlin 2.0.21, Ktor 2.3.13 (CIO, WebSocket), Gradle 8.14.3, web en JS/CSS sans b
 - Textes en français standard. Tailles télé en rem (96rem = largeur).
 - Tout texte de joueur passe par `esc()`.
 ## Pièges connus
+- Changer de clé de signature oblige à désinstaller, donc efface le classement du Fire Stick.
 - Pages servies en http : pas de wake lock ni d'API « contexte sécurisé ».
 - `startsWith` existe en Kotlin (fait foi) et en JS (aide à la saisie) : garder les deux d'accord.
 - `gradle.properties` et le wrapper : ne pas ajouter `google()` sans filtre, dl.google.com peut être bloqué.

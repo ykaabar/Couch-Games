@@ -28,7 +28,7 @@ class Player(val id: String, val token: String, var name: String, var avatar: In
  * Toutes les règles du petit bac. Aucune dépendance réseau ni horloge :
  * l'heure est passée en paramètre, et [tick] fait avancer les chronos.
  */
-class Game(private val random: Random = Random.Default) {
+class Game(private val random: Random = Random.Default, val leaderboard: Leaderboard = Leaderboard()) {
     companion object {
         const val MIN_PLAYERS = 2
         const val MAX_PLAYERS = 10
@@ -226,7 +226,10 @@ class Game(private val random: Random = Random.Default) {
                 reviewIndex++
                 if (reviewCategory == null) phase = Phase.SCORES else openCategory()
             }
-            Phase.SCORES -> if (round >= settings.rounds) phase = Phase.END else nextRound(now)
+            Phase.SCORES -> if (round >= settings.rounds) {
+                phase = Phase.END
+                leaderboard.addGame(players, now)
+            } else nextRound(now)
             Phase.END -> toLobby()
             Phase.DRAW, Phase.WRITING, Phase.STOPPING -> Unit
         }

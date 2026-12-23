@@ -1,5 +1,6 @@
 const $ = (id) => document.getElementById(id);
 let S = null, screenKey = "", linked = true, alertTimer;
+let showBoard = false; // salon : règles et classement en alternance
 const reactions = {}; // id → { seq, until }
 
 /* ---- Sons, fabriqués sur place ---- */
@@ -26,9 +27,9 @@ const screens = {
     const qr = S.url
       ? `<div class="qr"><img src="/qr.svg?u=${encodeURIComponent(S.url)}" alt="QR code pour rejoindre"><b>Scanne pour jouer</b><span>${esc(S.url.replace("http://", ""))}</span></div>`
       : `<div class="qr"><b>Pas de Wi-Fi</b><span>Connecte la télé au Wi-Fi<br>pour afficher le QR code.</span></div>`;
-    return `<section class="salon"><div><h1>Le petit bac</h1>
+    return `<section class="salon"><div><h1>Le petit bac</h1>${showBoard && S.leaderboard.length ? topFive() : `<div data-k="regles">
       <p class="consignes">Le premier qui a tout rempli crie stop.<br>Mot unique : 10 points. Doublon : 5 points.</p>
-      <p class="reglages">${plural(s.rounds, "manche")} de ${mmss(s.seconds * 1000)}${s.hardLetters ? ", lettres corsées comprises" : ""}<br>${s.categories.map(esc).join(", ")}</p></div>${qr}</section>
+      <p class="reglages">${plural(s.rounds, "manche")} de ${mmss(s.seconds * 1000)}${s.hardLetters ? ", lettres corsées comprises" : ""}<br>${s.categories.map(esc).join(", ")}</p></div>`}</div>${qr}</section>
       ${n < 2 ? nextLabel(n ? "Il manque un joueur" : "Il faut au moins 2 joueurs", true) : nextLabel("OK pour lancer la partie")}`;
   },
   DRAW: () => `<section class="tirage"><p>Manche ${S.round} sur ${S.settings.rounds}</p><div class="lettre plume" id="tirage">${circle}<span></span></div><p id="annonce">&nbsp;</p></section>`,
@@ -57,6 +58,8 @@ const screens = {
     return board(w.length > 1 ? `Égalité : ${w.join(" et ")} !` : `${w[0] ?? "Personne"}, premier prix !`, "OK pour rejouer");
   },
 };
+const topFive = () => `<div class="palmares" data-k="palmares"><h2>Classement général</h2><ol>${S.leaderboard.slice(0, 5).map((r) =>
+  `<li><span class="rang">${r.rank}</span><span class="tete">${avatar(r.avatar)}</span><span class="nom">${esc(r.name)}</span><span class="vic">${plural(r.wins, "victoire")}</span><span class="pts">${r.points} pts</span></li>`).join("")}</ol></div>`;
 function board(title, next) {
   const list = ranking(S.players), h = Math.min(6.5, 39 / list.length);
   return `<section class="bulletin"><h2>${title}</h2><ul class="lignes" style="--h:${h}rem">${list.map((p, i) =>
@@ -136,6 +139,7 @@ function frame() {
   if (sec !== lastSec) { lastSec = sec; if (sec <= 10 && sec > 0) beep(sec <= 3 ? 990 : 740, 70); }
 }
 setInterval(frame, 200);
+setInterval(() => { if (S?.phase === "LOBBY") { showBoard = !showBoard; paint(); } }, 10_000);
 
 function alertText(t, ms) {
   clearTimeout(alertTimer);
@@ -147,6 +151,7 @@ const send = connect(() => ({ type: "hello", role: "tv" }), (m) => {
   if (m.type === "error") return alertText(m.message, 3000);
   const before = S;
   S = m;
+  if (before?.phase === "END" && m.phase === "LOBBY") showBoard = true;
   clock.set(m.remainingMs);
   for (const p of m.players) {
     const r = (reactions[p.id] ??= { seq: before ? 0 : p.reactionSeq, until: 0 });

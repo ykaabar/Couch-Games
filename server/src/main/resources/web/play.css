@@ -65,3 +65,9 @@ label { font-weight: 700; }
 #bloque { margin-top: 12px; }
 #bloque[aria-pressed=true] { background: var(--fluo); font-weight: 700; }
 [hidden] { display: none !important; }
+.habitues { margin-bottom: 24px; }
+.habitues button { display: flex; align-items: center; gap: 8px; }
+.habitues .tete { width: 30px; height: 30px; }
+.qui { margin-top: 4px; }
+.classement { margin-top: 16px; }
+.reponses .tete { width: 38px; height: 38px; flex: none; }

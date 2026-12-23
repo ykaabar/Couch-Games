@@ -15,16 +15,18 @@ import io.ktor.websocket.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import petitbac.Game
+import java.io.File
 import java.net.Inet4Address
 import java.net.NetworkInterface
 import java.net.ServerSocket
 
 /** Le serveur embarqué : pages de la télé et du téléphone, plus le WebSocket. */
-class PetitBacServer(wantedPort: Int = DEFAULT_PORT) {
+class PetitBacServer(leaderboardFile: File, wantedPort: Int = DEFAULT_PORT) {
     companion object { const val DEFAULT_PORT = 8765 }
 
     val port = (wantedPort until wantedPort + 20).first(::isFree)
-    private val room = Room()
+    private val room = Room(Game(leaderboard = LeaderboardFile.open(leaderboardFile)))
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val engine = embeddedServer(CIO, port = port, host = "0.0.0.0") { routes() }
 

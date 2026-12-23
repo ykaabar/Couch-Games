@@ -9,6 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import petitbac.server.PetitBacServer
+import java.io.File
 import kotlin.concurrent.thread
 
 /** Démarre le serveur sur le Fire Stick et affiche l'écran de la télé. */
@@ -30,7 +31,7 @@ class MainActivity : Activity() {
         setContentView(web)
         thread {
             try {
-                val started = PetitBacServer().also { it.start() }
+                val started = PetitBacServer(File(filesDir, "classement.json")).also { it.start() }
                 runOnUiThread {
                     if (isDestroyed) thread { started.stop() } else {
                         server = started

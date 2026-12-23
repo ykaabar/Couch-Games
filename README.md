@@ -13,6 +13,8 @@ De 2 à 10 joueurs, sur le même Wi-Fi que la télé. On scanne le QR code, on c
 
 Le premier joueur arrivé est l'hôte : il règle les manches, le temps et les catégories. Le bouton OK de la télécommande fait aussi avancer la partie.
 
+Chaque partie terminée compte dans le classement général, gardé sur la télé d'une soirée à l'autre et trié par victoires, puis par points. Les prénoms déjà connus sont proposés à la connexion.
+
 ### Jouer sur PC
 
 Il faut un JDK 17 ou plus.
@@ -33,7 +35,7 @@ Il faut le SDK Android (`ANDROID_HOME`, ou `sdk.dir` dans `local.properties`).
     adb connect <ip-du-fire-stick>
     adb install -r app/build/outputs/apk/debug/app-debug.apk
 
-Si l'installation est refusée pour cause de signature différente, désinstalle d'abord l'ancienne version : le jeu ne stocke rien sur la télé.
+Si l'installation est refusée pour cause de signature différente, désinstalle d'abord l'ancienne version. Attention, ça efface le classement général. Pour l'éviter, signe toujours avec la même clé (`~/.android/debug.keystore`).
 
 ### Tests
 

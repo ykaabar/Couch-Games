@@ -38,6 +38,14 @@ body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; f
 .suite { position: absolute; right: 4.5rem; bottom: 1.2rem; font-size: 1.7rem; padding: .3rem 1.3rem; background: var(--fluo); font-weight: 700; }
 .suite.attend { background: var(--papier); color: var(--gris); font-weight: 400; }
 
+.palmares h2 { font-size: 2.6rem; line-height: 1.6; }
+.palmares ol { list-style: none; padding: 0; }
+.palmares li { display: flex; align-items: center; gap: 1rem; height: 2.9rem; width: 47rem; font-size: 1.9rem; }
+.palmares .rang { width: 2rem; color: var(--rouge); font-family: Cahier, cursive; }
+.palmares .tete { width: 2.6rem; height: 2.6rem; }
+.palmares .nom { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+.palmares .pts { width: 9rem; text-align: right; font-variant-numeric: tabular-nums; }
+
 /* Tirage et écriture */
 .tirage { display: grid; place-content: center; justify-items: center; height: 100%; text-align: center; margin-left: -10rem; }
 .tirage p { font-size: 2.6rem; }

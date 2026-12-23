@@ -81,6 +81,38 @@ class RoomTest {
         assertEquals("LOBBY", a.phase)
     }
 
+    @Test fun `classement proposé avant de rejoindre, modifiable par l'hôte seul`() {
+        val a = phone("Ana"); val b = phone("Bob")
+        a.say("""{"type":"settings","rounds":1}""")
+        a.say("""{"type":"next","phase":"LOBBY"}""")
+        now += Game.DRAW_MS; room.tick(); a.write("mot")
+        now += 200_000; room.tick()
+        for (i in 0..5) a.say("""{"type":"next","phase":"REVIEW","index":$i}""")
+        val late = Screen().apply { say("""{"type":"hello","role":"phone"}""") }
+        assertEquals(0, late.state["leaderboard"]!!.jsonArray.size)
+        a.say("""{"type":"next","phase":"SCORES"}""")
+        val top = late.state["leaderboard"]!!.jsonArray
+        assertEquals("Ana", top[0].jsonObject["name"]!!.jsonPrimitive.content)
+        assertEquals(1, top[0].jsonObject["wins"]!!.jsonPrimitive.int)
+        a.say("""{"type":"next","phase":"END"}""")
+        b.say("""{"type":"forget","name":"Ana"}""")
+        assertEquals(2, a.state["leaderboard"]!!.jsonArray.size)
+        a.say("""{"type":"forget","name":"bob"}""")
+        assertEquals(1, a.state["leaderboard"]!!.jsonArray.size)
+    }
+
+    @Test fun `le classement survit au redémarrage et à un fichier abîmé`() {
+        val dir = java.nio.file.Files.createTempDirectory("petitbac").toFile()
+        val file = java.io.File(dir, "sous/classement.json")
+        val zoe = petitbac.Player("p1", "t", "Zoé \"la reine\"", 3).apply { score = 40 }
+        repeat(2) { LeaderboardFile.open(file).addGame(listOf(zoe), 5L) }
+        assertEquals(listOf(petitbac.Record("Zoé \"la reine\"", 3, 2, 2, 80, 5L)), LeaderboardFile.open(file).ranking)
+        file.writeText("[{oups")
+        assertTrue(LeaderboardFile.open(file).ranking.isEmpty())
+        assertTrue(java.io.File(file.path + ".abime").exists())
+        dir.deleteRecursively()
+    }
+
     @Test fun `les messages foireux n'arrêtent pas le salon`() {
         val a = phone("Ana")
         listOf("", "coucou", "[]", "{}", """{"type":[]}""", """{"type":"answers","round":1,"answers":3}""", """{"type":"contest"}""")

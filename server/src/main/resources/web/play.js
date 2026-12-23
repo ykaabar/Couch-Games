@@ -5,6 +5,7 @@ const store = {
   set(k, v) { try { localStorage.setItem("petitbac." + k, v); } catch { /* navigation privée */ } },
 };
 let S = null, screenKey = "", alertTimer, saveTimer, flushed = false;
+let boardOpen = false;
 let pick = Number(store.get("avatar") ?? Math.floor(Math.random() * AVATARS.length));
 
 const me = () => S.players.find((p) => p.id === S.you?.id);
@@ -28,7 +29,12 @@ const screens = {
     const taken = S.players.filter((p) => p.connected).map((p) => p.avatar);
     if (taken.includes(pick)) pick = AVATARS.findIndex((_, i) => !taken.includes(i));
     if (pick < 0) return `<h1>Le petit bac</h1><p>La partie est complète : 10 joueurs maximum.</p>`;
-    return `<h1>Le petit bac</h1><label for="nom">Ton prénom</label>
+    // Les habitués pas encore installés, les plus récents d'abord.
+    const here = S.players.filter((p) => p.connected).map((p) => norm(p.name));
+    const known = [...S.leaderboard].sort((a, b) => b.lastPlayed - a.lastPlayed).filter((r) => !here.includes(norm(r.name))).slice(0, 12);
+    return `<h1>Le petit bac</h1>${known.length ? `<h3 class="qui">Tu as déjà joué ?</h3><div class="choix habitues" role="group">${known.map((r) =>
+      `<button data-do="known" data-v="${esc(r.name)}" data-avatar="${r.avatar}"><span class="tete">${avatar(r.avatar)}</span>${esc(r.name)}</button>`).join("")}</div>` : ""}
+      <label for="nom">Ton prénom</label>
       <input type="text" id="nom" maxlength="14" autocomplete="given-name" enterkeyhint="go" value="${esc(store.get("name") ?? "")}">
       <fieldset class="avatars"><legend>Ton personnage</legend>${AVATARS.map(([n], i) => `<button data-do="pick" data-v="${i}" aria-label="${n}" aria-pressed="${i === pick}" ${taken.includes(i) ? "disabled" : ""}>${avatar(i)}</button>`).join("")}</fieldset>
       <button class="fort plein" data-do="join">Rejoindre la partie</button>`;
@@ -36,7 +42,7 @@ const screens = {
   LOBBY() {
     const s = S.settings, ready = S.players.filter((p) => p.connected).length >= 2;
     const head = `<div class="moi"><div class="tete">${avatar(me().avatar)}</div><h1>${esc(me().name)}</h1></div>${reactionBar()}`;
-    const leave = `<button class="lien plein" data-do="leave">Quitter la partie</button>`;
+    const leave = `${leaderboard()}<button class="lien plein" data-do="leave">Quitter la partie</button>`;
     if (!isHost()) return `${head}<p>Tu es installé. <b>${esc(S.players.find((p) => p.id === S.hostId)?.name)}</b> choisit les réglages et lance la partie.</p>
       <h3>Les catégories</h3><p>${s.categories.map(esc).join(", ")}</p>${leave}`;
     const all = [...S.library, ...s.categories.filter((c) => !S.library.includes(c))];
@@ -75,9 +81,17 @@ const screens = {
   },
   END() {
     const r = ranking(S.players).find((p) => p.id === S.you.id);
-    return look(r.rank === 1 ? "Premier prix !" : `${r.rank}e place`, `${r.score} points.`, hostNext("Rejouer") + reactionBar());
+    return look(r.rank === 1 ? "Premier prix !" : `${r.rank}e place`, `${r.score} points.`, hostNext("Rejouer") + reactionBar() + leaderboard());
   },
 };
+
+function leaderboard() {
+  if (!S.leaderboard?.length) return "";
+  const edit = isHost() && S.phase === "LOBBY";
+  return `<button class="plein classement" data-do="board" aria-expanded="${boardOpen}">${boardOpen ? "Masquer" : "Voir"} le classement général</button>${boardOpen ? `<ol class="reponses">${S.leaderboard.map((r) =>
+    `<li><span class="pts">${r.rank}</span><span class="tete">${avatar(r.avatar)}</span><span class="txt"><b>${esc(r.name)}</b><small>${plural(r.wins, "victoire")} en ${plural(r.games, "partie")}, ${r.points} points</small></span>
+      ${edit ? `<button data-do="forget" data-v="${esc(r.name)}" aria-label="Retirer ${esc(r.name)} du classement">Retirer</button>` : ""}</li>`).join("")}</ol>` : ""}`;
+}
 
 function screenName() {
   if (!S.you) return "JOIN";
@@ -153,6 +167,15 @@ app.addEventListener("keydown", (e) => {
 const setCats = (categories) => send({ type: "settings", categories });
 const actions = {
   pick(b) { pick = Number(b.dataset.v); paint(); },
+  known(b) {
+    $("nom").value = b.dataset.v;
+    const a = Number(b.dataset.avatar);
+    if (!S.players.some((p) => p.connected && p.avatar === a)) pick = a;
+    paint();
+    app.querySelector("[data-do=join]").focus();
+  },
+  board() { boardOpen = !boardOpen; paint(); },
+  forget(b) { if (confirm(`Retirer ${b.dataset.v} du classement ? Ses victoires et ses points seront effacés.`)) send({ type: "forget", name: b.dataset.v }); },
   join() {
     const name = $("nom").value.trim();
     if (!name) { $("nom").focus(); return say("Écris ton prénom pour entrer."); }

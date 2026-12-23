@@ -18,6 +18,8 @@ class Room(
     private val game: Game = Game(),
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    private companion object { const val LEADERBOARD_SENT = 50 }
+
     /** Adresse à scanner, affichée par la télé. Null si pas de réseau local. */
     var url: String? = null
         @Synchronized set(value) {
@@ -109,6 +111,7 @@ class Room(
                 val sameCategory = game.phase != Phase.REVIEW || msg["index"]?.jsonPrimitive?.intOrNull == game.reviewIndex
                 if (isHost && str("phase") == game.phase.name && sameCategory) game.next(now)
             }
+            "forget" -> if (isHost && game.phase == Phase.LOBBY) game.leaderboard.remove(str("name"))
             "lobby" -> if (isHost) game.toLobby()
             else -> return
         }
@@ -166,6 +169,22 @@ class Room(
                         put("status", v.status.name)
                         put("points", v.status.points)
                         put("against", v.against)
+                    }
+                }
+            }
+        }
+        // Utile au salon, à la fin, et à quiconque n'a pas encore choisi son prénom.
+        if (g.phase == Phase.LOBBY || g.phase == Phase.END || (!client.isTv && client.player == null)) {
+            putJsonArray("leaderboard") {
+                g.leaderboard.ranking.take(LEADERBOARD_SENT).forEach { r ->
+                    addJsonObject {
+                        put("rank", g.leaderboard.rankOf(r))
+                        put("name", r.name)
+                        put("avatar", r.avatar)
+                        put("games", r.games)
+                        put("wins", r.wins)
+                        put("points", r.points)
+                        put("lastPlayed", r.lastPlayed)
                     }
                 }
             }
