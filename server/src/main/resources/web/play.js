@@ -53,7 +53,8 @@ const screens = {
   WRITE: () => `<div class="entete" id="entete"><span class="plume">${S.letter}</span><span id="etat"></span><b id="chrono"></b></div>
     <div class="copie">${S.settings.categories.map((c, i) => `<div class="case" id="case${i}"><span class="coche" aria-hidden="true"></span><label for="r${i}">${esc(c)}</label>
       <input type="text" id="r${i}" data-cat="${esc(c)}" maxlength="40" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next" aria-describedby="a${i}" value="${esc(S.you.answers[c])}"><p class="aide" id="a${i}"></p></div>`).join("")}</div>
-    <button class="fort plein" id="stop" data-do="stop">Stop !</button>`,
+    <button class="fort plein" id="stop" data-do="stop">Stop !</button>
+    <button class="plein" id="bloque" data-do="stuck"></button>`,
   REVIEW() {
     const r = S.review, p = me();
     const blank = r.answers.filter((a) => !a.text).map((a) => (a.playerId === p.id ? "toi" : esc(S.players.find((x) => x.id === a.playerId).name))).join(", ");
@@ -115,6 +116,10 @@ function checkCells() {
   });
   const stop = $("stop"), left = inputs().length - done;
   stop.disabled = left > 0 || S.phase !== "WRITING";
+  const { stuck } = me(), present = S.players.filter((p) => p.connected);
+  $("bloque").hidden = S.phase !== "WRITING" || !left;
+  $("bloque").setAttribute("aria-pressed", stuck);
+  $("bloque").textContent = stuck ? `J'ai une idée, je continue (${present.filter((p) => p.stuck).length} sur ${present.length} bloqués)` : "Je suis bloqué";
   stop.textContent = S.phase === "STOPPING" ? "Quelqu'un a dit stop" : left ? `Encore ${plural(left, "case")} avant le stop` : "Stop !";
 }
 function frame() {
@@ -169,6 +174,7 @@ const actions = {
   },
   next() { send({ type: "next", phase: S.phase, index: S.review?.index ?? 0 }); },
   abandon() { if (confirm("Arrêter la partie ? Les points seront perdus.")) send({ type: "lobby" }); },
+  stuck() { save(); send({ type: "stuck", on: !me().stuck }); },
   stop() { save(); send({ type: "stop" }); },
   contest(b) { send({ type: "contest", target: b.dataset.v, on: b.getAttribute("aria-pressed") !== "true" }); },
   ready() { send({ type: "ready", on: !me().ready }); },

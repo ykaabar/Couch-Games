@@ -6,8 +6,8 @@ Des jeux de canapé : la télé affiche la partie, chaque téléphone sert de ma
 
 De 2 à 10 joueurs, sur le même Wi-Fi que la télé. On scanne le QR code, on choisit son prénom, et c'est parti.
 
-1. Une lettre est tirée au sort (jamais deux fois la même tant qu'il en reste).
-2. Chacun remplit ses catégories sur son téléphone. Le premier qui a tout rempli crie stop : les autres ont encore 10 secondes.
+1. Une lettre est tirée au sort (jamais deux fois la même dans une partie).
+2. Chacun remplit ses catégories sur son téléphone. Le premier qui a tout rempli crie stop : les autres ont encore 10 secondes. Tout le monde est bloqué ? Si chacun appuie sur « Je suis bloqué », la manche s'arrête.
 3. La télé montre les réponses. On conteste depuis son téléphone : une réponse est refusée si plus de la moitié des autres joueurs la contestent.
 4. Mot unique : 10 points. Doublon : 5 points. Vide, refusé ou mauvaise lettre : 0.
 
@@ -41,4 +41,4 @@ Si l'installation est refusée pour cause de signature différente, désinstalle
 
 ## Licences
 
-Polices Andika et Playwrite France Moderne, sous SIL Open Font License (textes dans `server/src/main/resources/web/fonts`).
+Polices Andika et Playpen Sans, sous SIL Open Font License (textes dans `server/src/main/resources/web/fonts`).

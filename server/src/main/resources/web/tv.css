@@ -64,7 +64,7 @@ body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; f
 .ligne .qui { display: flex; align-items: center; gap: 1rem; width: 20rem; flex: none; position: relative; }
 .ligne .tete { height: calc(var(--h) * .84); width: calc(var(--h) * .84); flex: none; }
 .ligne .nom { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ligne .mot { position: relative; font: calc(var(--h) * .46)/1.9 Cahier, cursive; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ligne .mot { position: relative; font: calc(var(--h) * .5)/1.9 Cahier, cursive; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ligne .mot.vide { color: var(--gris); font: italic 1.8rem Andika, sans-serif; }
 .ligne .mot.raye::after { content: ""; position: absolute; left: 0; right: 0; top: 52%; height: .3rem; background: var(--rouge); transform: rotate(-1deg); animation: raye .3s; transform-origin: left; }
 @keyframes raye { from { transform: scaleX(0); } }

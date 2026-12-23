@@ -90,6 +90,7 @@ class Room(
             "stop" -> game.stop(p, now)
             "contest" -> game.contest(p, str("target"), flag("on"))
             "ready" -> game.setReady(p, flag("on"))
+            "stuck" -> game.setStuck(p, flag("on"))
             "react" -> game.react(p, str("reaction"), now)
             "leave" -> {
                 game.leave(p)
@@ -148,6 +149,7 @@ class Room(
                     put("roundPoints", p.roundPoints)
                     put("filled", g.filled(p))
                     put("ready", p.ready)
+                    put("stuck", p.stuck)
                     put("reaction", p.reaction)
                     put("reactionSeq", p.reactionSeq)
                 }

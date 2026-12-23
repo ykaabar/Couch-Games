@@ -16,6 +16,8 @@ class Player(val id: String, val token: String, var name: String, var avatar: In
     var connected = true
     var lostAt = 0L
     var ready = false
+    /** « Je suis bloqué » : quand tous les présents le sont, la manche s'arrête. */
+    var stuck = false
     var reaction: String? = null
     var reactionSeq = 0
     var reactionAt = 0L
@@ -54,6 +56,7 @@ class Game(private val random: Random = Random.Default) {
     var reviewIndex = 0; private set
 
     private val usedLetters = mutableSetOf<Char>()
+    private val gameLetters = mutableSetOf<Char>()
     /** Contestations de la catégorie affichée : auteur → votants. */
     private val contests = mutableMapOf<String, MutableSet<String>>()
     private var allReadyAt = 0L
@@ -118,6 +121,7 @@ class Game(private val random: Random = Random.Default) {
         if (players.count { it.connected } < MIN_PLAYERS) throw RuleError("Il faut au moins $MIN_PLAYERS joueurs.")
         players.forEach { it.score = 0; it.roundPoints = 0 }
         round = 0
+        gameLetters.clear()
         nextRound(now)
     }
 
@@ -125,15 +129,16 @@ class Game(private val random: Random = Random.Default) {
         round++
         letter = drawLetter()
         stopperId = null
-        players.forEach { it.answers.clear(); it.roundPoints = 0; it.ready = false }
+        players.forEach { it.answers.clear(); it.roundPoints = 0; it.ready = false; it.stuck = false }
         phase = Phase.DRAW
         deadline = now + DRAW_MS
     }
 
     private fun drawLetter(): Char {
         val pool = Letters.easy + if (settings.hardLetters) Letters.hard else emptyList()
-        if (pool.all { it in usedLetters }) usedLetters.clear()
-        return pool.filter { it !in usedLetters }.random(random).also { usedLetters += it }
+        // Sac vide : on le remplit, mais sans les lettres de la partie en cours.
+        if (pool.all { it in usedLetters }) { usedLetters.clear(); usedLetters += gameLetters }
+        return pool.filter { it !in usedLetters }.random(random).also { usedLetters += it; gameLetters += it }
     }
 
     fun answer(player: Player, forRound: Int, category: String, text: String) {
@@ -156,6 +161,10 @@ class Game(private val random: Random = Random.Default) {
         phase = Phase.STOPPING
         // Le stop ne doit jamais rallonger une manche qui touchait à sa fin.
         deadline = minOf(deadline, now + STOP_MS)
+    }
+
+    fun setStuck(player: Player, on: Boolean) {
+        if (phase == Phase.WRITING) player.stuck = on
     }
 
     private fun startReview() {
@@ -243,9 +252,15 @@ class Game(private val random: Random = Random.Default) {
                 deadline = now + settings.seconds * 1000L
                 changed = true
             }
-            Phase.WRITING, Phase.STOPPING -> if (now >= deadline + GRACE_MS) {
-                startReview()
-                changed = true
+            Phase.WRITING, Phase.STOPPING -> {
+                val present = players.filter { it.connected }
+                if (now >= deadline + GRACE_MS) {
+                    startReview()
+                    changed = true
+                } else if (phase == Phase.WRITING && now < deadline && present.isNotEmpty() && present.all { it.stuck }) {
+                    deadline = now // les derniers mots tapés ont encore GRACE_MS pour arriver
+                    changed = true
+                }
             }
             Phase.REVIEW -> {
                 val present = players.filter { it.connected }

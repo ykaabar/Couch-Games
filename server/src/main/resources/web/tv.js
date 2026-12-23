@@ -70,8 +70,8 @@ function table() {
   if (["REVIEW", "SCORES", "END"].includes(phase)) return "";
   const total = S.settings.categories.length;
   return S.players.map((p) => {
-    const info = !p.connected ? "hors ligne" : phase === "LOBBY" ? (p.id === S.hostId ? "hôte" : "") : phase === "DRAW" ? "" : p.filled === total ? "terminé !" : `${p.filled} sur ${total}`;
-    const mood = phase === "WRITING" ? "ecrit" : phase === "STOPPING" ? (p.filled === total ? "content" : "peur") : "";
+    const info = !p.connected ? "hors ligne" : phase === "LOBBY" ? (p.id === S.hostId ? "hôte" : "") : phase === "DRAW" ? "" : p.filled === total ? "terminé !" : p.stuck && phase === "WRITING" ? "bloqué !" : `${p.filled} sur ${total}`;
+    const mood = phase === "WRITING" ? (p.stuck ? "peur" : "ecrit") : phase === "STOPPING" ? (p.filled === total ? "content" : "peur") : "";
     return `<div class="place ${mood} ${p.connected ? "" : "absent"}" data-k="${p.id}">${bubble(p)}<div class="tete">${avatar(p.avatar)}</div><div class="nom">${esc(p.name)}</div><div class="info">${info}</div></div>`;
   }).join("");
 }

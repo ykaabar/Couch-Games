@@ -213,6 +213,45 @@ class GameTest {
         assertEquals(26, letters(true, 26).toSet().size)
     }
 
+    @Test fun `jamais deux fois la même lettre dans une partie, même après plusieurs parties`() {
+        for (hard in listOf(false, true)) {
+            val g = game(2, Settings(rounds = 10, hardLetters = hard, categories = cats))
+            var t = 0L
+            repeat(30) {
+                g.start(t)
+                val letters = mutableListOf<Char>()
+                repeat(10) {
+                    letters += g.letter!!
+                    t = g.toReview(g.toWriting(t))
+                    repeat(cats.size + 1) { g.next(t) }
+                }
+                assertEquals(10, letters.toSet().size, "$letters")
+                g.next(t)
+            }
+        }
+    }
+
+    @Test fun `la manche s'arrête quand tous les présents sont bloqués`() {
+        val g = game(3)
+        val t = g.toWriting()
+        val (a, b, c) = g.players
+        g.setStuck(a, true); g.setStuck(b, true)
+        g.tick(t + 1000)
+        assertEquals(Phase.WRITING, g.phase)
+        g.setStuck(a, false)
+        g.setConnected(c, false, t)
+        g.tick(t + 2000)
+        assertTrue(g.deadline > t + 2000, "Ana a trouvé une idée, on continue")
+        g.setStuck(a, true)
+        g.tick(t + 3000)
+        g.answer(b, 1, "Objet", "${g.letter}dernier")
+        g.tick(t + 3000 + Game.GRACE_MS)
+        assertEquals(Phase.REVIEW, g.phase)
+        assertEquals(1, g.filled(b))
+        repeat(cats.size + 1) { g.next(t + 4000) }
+        assertTrue(g.players.none { it.stuck }, "remis à zéro à la manche suivante")
+    }
+
     @Test fun `l'hôte change s'il disparaît, le salon oublie les absents`() {
         val g = game(3)
         g.setConnected(g.players[0], false, 0)
